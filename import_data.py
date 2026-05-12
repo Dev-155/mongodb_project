@@ -8,9 +8,7 @@ csv.field_size_limit(sys.maxsize)
 client = MongoClient("mongodb://localhost:27017/")
 db = client["cskg_db"]
 
-FILE_PATH = "cskg.tsv"
-
-def import_cskg():
+def import_cskg(FILE_PATH="cskg.tsv"):
     print("Preparing database...")
     # 2. Create indexes for performance
     print("Creating indexes...")
