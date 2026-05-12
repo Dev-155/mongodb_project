@@ -10,6 +10,10 @@ db = client["cskg_db"]
 
 def import_cskg(FILE_PATH="cskg.tsv"):
     print("Preparing database...")
+    # 1. Clear existing collections to avoid duplicate key errors on subsequent imports
+    db.nodes.drop()
+    db.edges.drop()
+
     # 2. Create indexes for performance
     print("Creating indexes...")
     db.edges.create_index("s") # Index on source node
