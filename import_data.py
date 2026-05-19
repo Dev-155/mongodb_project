@@ -10,15 +10,15 @@ db = client["cskg_db"]
 
 def import_cskg(FILE_PATH="cskg.tsv"):
     print("Preparing database...")
-    # 1. Clear existing collections to avoid duplicate key errors on subsequent imports
     db.nodes.drop()
     db.edges.drop()
 
-    # 2. Create indexes for performance
     print("Creating indexes...")
     db.edges.create_index("s") # Index on source node
     db.edges.create_index("t") # Index on target node
-    # Note: _id is indexed automatically in the 'nodes' collection
+    db.nodes.create_index("degree")
+    db.nodes.create_index("in_degree")
+    db.nodes.create_index("out_degree")
     
     nodes_map = {} 
     edges_to_insert = []
@@ -29,47 +29,42 @@ def import_cskg(FILE_PATH="cskg.tsv"):
             reader = csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
             
             for i, row in enumerate(reader):
-                # -- Canonical Label Logic --
-                # We check both node1 and node2 in each row
-                for node_id_key, label_key in [('node1', 'node1;label'), ('node2', 'node2;label')]:
-                    nid = row[node_id_key]
-                    label = row[label_key]
-                    
-                    if label: # If the row actually has a label string
-                        # If we haven't seen this ID, or the new label is shorter, save it
-                        if nid not in nodes_map or len(label) < len(nodes_map[nid]):
-                            nodes_map[nid] = label
-                    elif nid not in nodes_map:
-                        # Fallback: if there's no label at all, just use the ID as the label
-                        nodes_map[nid] = nid
+                node1_id, node1_label = row['node1'], row['node1;label']
+                node2_id, node2_label = row['node2'], row['node2;label']
 
-                # -- Edge Preparation --
-                # We only store IDs here to prevent massive data redundancy
+                for nid, label in [(node1_id, node1_label), (node2_id, node2_label)]:
+                    if nid not in nodes_map:
+                        nodes_map[nid] = {"l": label if label else nid, "in_degree": 0, "out_degree": 0, "degree": 0}
+                    elif label and len(label) < len(nodes_map[nid]["l"]):
+                        nodes_map[nid]["l"] = label
+
+                nodes_map[node1_id]["out_degree"] += 1
+                nodes_map[node1_id]["degree"] += 1
+                nodes_map[node2_id]["in_degree"] += 1
+                nodes_map[node2_id]["degree"] += 1
+
+                #Edge Preparation
                 edges_to_insert.append({
-                    "s": row['node1'],
-                    "t": row['node2'],
+                    "s": node1_id,
+                    "t": node2_id,
                     "r": row['relation'],
                     "sent": row['sentence']
                 })
 
-                # -- Batch Insert Logic --
-                # Insert in chunks of 50,000 to keep RAM usage low and speed high
+                #Batch Insert Logic
                 if len(edges_to_insert) >= 50000:
                     db.edges.insert_many(edges_to_insert)
                     edges_to_insert = []
                     print(f"Imported {i + 1} edges...")
 
-        # Insert any remaining edges that didn't make up a full 50k chunk
         if edges_to_insert:
             db.edges.insert_many(edges_to_insert)
             print("Finished importing edges.")
 
-        # -- Node Insertion --
+        #Node Insertion
         print(f"Populating Nodes collection with {len(nodes_map)} unique nodes...")
-        # Convert our dictionary into MongoDB documents
-        node_docs = [{"_id": k, "l": v} for k, v in nodes_map.items()]
+        node_docs = [{"_id": k, **v} for k, v in nodes_map.items()]
         
-        # Insert nodes in chunks to be safe
         chunk_size = 50000
         for i in range(0, len(node_docs), chunk_size):
             db.nodes.insert_many(node_docs[i:i + chunk_size])
