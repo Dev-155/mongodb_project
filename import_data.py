@@ -8,14 +8,31 @@ csv.field_size_limit(sys.maxsize)
 client = MongoClient("mongodb://localhost:27017/")
 db = client["cskg_db"]
 
+def refresh_neighbor_counts():
+    print("Computing unique neighbor counts...")
+    db.neighbor_counts.drop()
+    pipeline = [
+        {"$project": {"_id": 0, "pairs": [{"n": "$s", "nb": "$t"}, {"n": "$t", "nb": "$s"}]}},
+        {"$unwind": "$pairs"},
+        {"$group": {"_id": {"n": "$pairs.n", "nb": "$pairs.nb"}}},
+        {"$group": {"_id": "$_id.n", "count": {"$sum": 1}}},
+        {"$out": "neighbor_counts"},
+    ]
+    db.edges.aggregate(pipeline, allowDiskUse=True)
+    db.neighbor_counts.create_index("count")
+
 def import_cskg(FILE_PATH="cskg.tsv"):
     print("Preparing database...")
     db.nodes.drop()
     db.edges.drop()
+    db.neighbor_counts.drop()
 
     print("Creating indexes...")
     db.edges.create_index("s") # Index on source node
     db.edges.create_index("t") # Index on target node
+    db.edges.create_index([("s", 1), ("r", 1)])
+    db.edges.create_index([("t", 1), ("r", 1)])
+    db.edges.create_index([("r", 1), ("t", 1)])
     db.nodes.create_index("degree")
     db.nodes.create_index("in_degree")
     db.nodes.create_index("out_degree")
@@ -69,6 +86,8 @@ def import_cskg(FILE_PATH="cskg.tsv"):
         for i in range(0, len(node_docs), chunk_size):
             db.nodes.insert_many(node_docs[i:i + chunk_size])
 
+        refresh_neighbor_counts()
+
         print("\n=== Import Complete! ===")
         print(f"Total Edges: {db.edges.count_documents({})}")
         print(f"Total Nodes: {db.nodes.count_documents({})}")
@@ -82,4 +101,4 @@ def import_cskg(FILE_PATH="cskg.tsv"):
         sys.exit(1)
 
 if __name__ == "__main__":
-    import_cskg()
+    import_cskg(sys.argv[1] if len(sys.argv) > 1 else "cskg.tsv")
