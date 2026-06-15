@@ -277,7 +277,13 @@ The wrapper can also be used:
 ### Goals 1-4: Directional Neighbors
 
 These commands use the graph direction.
-
+how:
+1-2
+Find all edges where this node is the source.
+Then return the target nodes.
+3-4
+Find all edges where this node is the target.
+Then return the source nodes.
 ```text
 source node --relation--> target node
 ```
@@ -288,14 +294,18 @@ source node --relation--> target node
 ### Goals 5-6: Undirected Neighbors
 
 These commands ignore edge direction and combine:
-
+It collects all nodes directly connected to node_id via any relation, whether incoming or outgoing, and returns them as a deduplicated se
 - outgoing targets,
 - incoming sources.
 
 Python sets are used to remove duplicate neighbors.
 
 ### Goals 7-8: Two-Hop Search
-
+given node A, it returns all nodes reachable by traversing exactly two edges from A
+It takes a db (database connection) and a node_id as input.
+It first finds the direct successors (children) of node_id using distinct_targets(db, node_id).
+For each of those direct successors, it finds their direct successors (the "grandchildren" of the original node).
+All results are collected into a set, so duplicates are automatically removed.
 Goal 7 finds:
 
 ```text
@@ -303,13 +313,20 @@ node -> successor -> successor
 ```
 
 Goal 8 finds:
-
+Find direct predecessors – It calls distinct_sources(db, node_id) to get all immediate parents (first-hop predecessors) of node_id.
+Go one level deeper – For each of those direct parents, it calls distinct_sources(db, parent) again to find their parents — the grandparents of the original node.
+Collect and deduplicate – All grandparent-level nodes are added to a set, so duplicates are automatically removed.
+Return the result – A set of all unique two-hop predecessors
 ```text
 predecessor -> predecessor -> node
 ```
 
 ### Goals 9-13: Graph-Wide Statistics
-
+9:This counts all nodes.
+10:This counts nodes with no outgoing edges.
+11:This counts nodes with no incoming edges.
+12:
+13:
 These commands use stored degree information and the `neighbor_counts` collection. This avoids recomputing expensive statistics every time a command is run.
 
 ### Goal 14: Rename Node
@@ -337,7 +354,6 @@ This gives a graph-based idea of similarity.
 ### Goal 16: Shortest Path
 
 The shortest path command uses bidirectional breadth-first search.
-
 Instead of searching only from the start node, it searches from both ends:
 
 ```text
@@ -359,8 +375,6 @@ The algorithm tracks whether the path contains an even or odd number of antonym 
 | --- | --- |
 | Even | synonym-like result |
 | Odd | antonym-like result |
-
-This is useful because two antonym steps can return to a synonym-like meaning.
 
 ## Results
 
