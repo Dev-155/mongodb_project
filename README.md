@@ -7,7 +7,7 @@ Database: MongoDB
 Interface: Python command-line tool
 ```
 
-This project builds a MongoDB-backed command-line tool for importing, storing, querying, and analyzing the Common Sense Knowledge Graph. The system loads a large TSV graph dataset into MongoDB, represents concepts as nodes and relationships as edges, then provides 18 commands that answer the required project goals.
+This project builds a MongoDB-backed command-line tool for importing, storing, querying, and analyzing the Common Sense Knowledge Graph. The system loads a large TSV graph dataset into MongoDB, represents concepts as nodes and relationships as edges.
 
 The focus of the project is not only storing the data, but also making large graph queries practical through indexing, precomputed statistics, and efficient traversal algorithms.
 
@@ -41,8 +41,7 @@ The focus of the project is not only storing the data, but also making large gra
 12. [Error Handling](#error-handling)
 13. [Implementation Highlights](#implementation-highlights)
 14. [Limitations and Future Work](#limitations-and-future-work)
-15. [Presentation Script](#presentation-script)
-16. [Self-Evaluation Placeholder](#self-evaluation-placeholder)
+15. [Self-Evaluation Placeholder](#self-evaluation-placeholder)
 
 ## Project Purpose
 
@@ -57,7 +56,6 @@ To answer that, the project:
 - stores unique nodes separately from edges,
 - builds indexes for common graph lookups,
 - precomputes expensive neighbor statistics,
-- implements 18 required graph operations,
 - records example outputs and performance timings.
 
 ## System Architecture
@@ -80,9 +78,6 @@ To answer that, the project:
                     |
                     v
                dbcli.py
-                    |
-                    v
-        Goals 1-18 command outputs
 ```
 
 The import script prepares the database. The CLI script uses that database to answer graph questions.
