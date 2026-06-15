@@ -1,0 +1,13 @@
+goal_1	0.71	0	3	./dbcli 1 /c/en/polytope
+goal_2	0.71	0	1	./dbcli 2 /c/en/army
+goal_3	0.71	0	4	./dbcli 3 Q618164
+goal_4	0.70	0	1	./dbcli 4 /c/en/root
+goal_5	0.71	0	4	./dbcli 5 /c/en/sand_cat
+goal_6	0.70	0	1	./dbcli 6 /c/en/tower
+goal_7	0.70	0	7	./dbcli 7 /c/en/coco
+goal_8	0.71	0	5	./dbcli 8 fn:fe:deceiver
+goal_14	0.70	0	1	./dbcli 14 /c/en/allocator asdf asdf
+goal_15	0.72	0	8	./dbcli 15 /c/en/crystallised
+goal_16	0.70	0	7	./dbcli 16 /c/en/tree /c/en/cryptonymic
+goal_17	0.70	0	7	./dbcli 17 /c/en/out_with_it 5
+goal_18	0.71	0	8	./dbcli 18 /c/en/pendulum 2

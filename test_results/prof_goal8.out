@@ -1,0 +1,5 @@
+deception scenario    fn:deception_scenario
+deception success     fn:deception_success
+fall for              fn:fall_for
+intentional deception fn:intentional_deception
+prank                 fn:prank
