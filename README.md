@@ -283,7 +283,9 @@ how:
 
 Find all edges where this node is the source.
 Then return the target nodes.
+
 3-4
+
 Find all edges where this node is the target.
 Then return the source nodes.
 ```text
@@ -300,7 +302,7 @@ It collects all nodes directly connected to node_id via any relation, whether in
 - outgoing targets,
 - incoming sources.
 
-Python sets are used to remove duplicate neighbors.
+Basicly the program combines incoming outgoing connections and then removes the duplicates using python sets
 
 ### Goals 7-8: Two-Hop Search
 given node A, it returns all nodes reachable by traversing exactly two edges from A
@@ -308,6 +310,7 @@ It takes a db (database connection) and a node_id as input.
 It first finds the direct successors (children) of node_id using distinct_targets(db, node_id).
 For each of those direct successors, it finds their direct successors (the "grandchildren" of the original node).
 All results are collected into a set, so duplicates are automatically removed.
+
 Goal 7 finds:
 
 ```text
@@ -323,6 +326,8 @@ Return the result – A set of all unique two-hop predecessors
 ```text
 predecessor -> predecessor -> node
 ```
+
+Basicaly For two-hop search, the program follows two graph steps.
 
 ### Goals 9-13: Graph-Wide Statistics
 9:This counts all nodes.
