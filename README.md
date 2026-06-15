@@ -538,23 +538,9 @@ The synonym and antonym commands track how many antonym edges are crossed. This 
 | The interface is command-line only. | Add a small web dashboard for demos. |
 | Timing file does not include every goal. | Extend the benchmark script to cover all goals consistently. |
 
-## Presentation Script
-
-Use this short flow when presenting the project:
-
-1. Start with the problem: CSKG is a large graph, so querying it efficiently requires a proper database design.
-2. Explain the model: concepts are nodes, relationships are edges.
-3. Show the MongoDB collections: `nodes`, `edges`, and `neighbor_counts`.
-4. Explain why indexes matter for source, target, and relation fields.
-5. Run a simple command, for example `./dbcli 1 /c/en/polytope`.
-6. Run a count command, for example `./dbcli 6 /c/en/tower`.
-7. Show a global result, for example `./dbcli 9` or `./dbcli 12`.
-8. Demonstrate shortest path with `./dbcli 16 /c/en/tree /c/en/cryptonymic`.
-9. Finish with timing results and explain that most tested queries run in about 0.70-0.72 seconds.
-
 ## Final Summary
 
-This project successfully imports a large knowledge graph into MongoDB and provides a working command-line interface for graph exploration. The design separates nodes from edges, uses indexes to improve query speed, and precomputes neighbor statistics for expensive graph-wide operations. The result is a functional database tool that can answer the required project goals and produce readable outputs suitable for demonstration.
+Our project successfully imports a large knowledge graph into MongoDB and provides a working command-line interface for graph exploration. The design separates nodes from edges, uses indexes to improve query speed, and precomputes neighbor statistics for expensive graph-wide operations. The result is a functional database tool that can answer the required project goals and produce readable outputs suitable for demonstration.
 
 ## Self-Evaluation Placeholder
 
