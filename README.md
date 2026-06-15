@@ -558,14 +558,20 @@ This project successfully imports a large knowledge graph into MongoDB and provi
 
 ## Self-Evaluation Placeholder
 
-To conclude, this project shows how MongoDB can be used to store and analyze a large knowledge graph.
+The project works, but there are still some limitations.
 
-Even though MongoDB is not a pure graph database, it can still handle graph-like data effectively when the data model, indexes, and algorithms are designed carefully.
+First, importing the full dataset can take time because the dataset is very large.
 
-The project successfully imports over 6 million edges and more than 2 million nodes. It provides 18 command-line operations for exploring the graph, including neighbor search, graph statistics, similarity search, shortest path, synonym search, and antonym search.
+Second, very highly connected nodes may still be expensive to query.
 
-The most important parts of the project are the separation of nodes and edges, the indexing strategy, and the precomputed statistics.
+Third, the command-line interface is useful, but not very visual.
 
-Overall, the project demonstrates a practical way to manage and query a large knowledge graph using MongoDB and Python.
+Fourth, the shortest path output currently prints only nodes. It could be improved by also showing relation names between the nodes.
 
-Thank you.
+In the future, I would improve the project by adding:
+
+progress logging during import,
+pagination for very large results,
+a dry-run mode for the rename command,
+relation names in shortest path output,
+and possibly a small web dashboard for easier demonstrations.
