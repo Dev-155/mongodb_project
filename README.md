@@ -368,7 +368,7 @@ These commands only use:
 
 - `/r/Synonym`
 - `/r/Antonym`
-
+We use Relation logic as 
 The algorithm tracks whether the path contains an even or odd number of antonym edges.
 
 | Antonym Edge Count | Meaning |
