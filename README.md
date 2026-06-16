@@ -1,4 +1,4 @@
-# MongoDB CSKG Knowledge Graph Explorer
+# MongoDB CLI
 
 ```text
 Course Project: Databases 2
@@ -11,52 +11,22 @@ This project builds a MongoDB-backed command-line tool for importing, storing, q
 
 The focus of the project is not only storing the data, but also making large graph queries practical through indexing, precomputed statistics, and efficient traversal algorithms.
 
-## Quick Facts
-
-| Item | Value |
-| --- | --- |
-| Dataset file | `cskg.tsv` |
-| Dataset size | 6,001,531 graph edges |
-| Imported nodes | 2,160,968 |
-| Database | MongoDB |
-| Database name | `cskg_db` |
-| Main CLI | `dbcli.py` |
-| Import script | `import_data.py` |
-| Performance script | `measure_performance.sh` |
-| Main language | Python 3 |
-
 ## Table of Contents
 
-1. [Project Purpose](#project-purpose)
-2. [System Architecture](#system-architecture)
-3. [Project Files](#project-files)
-4. [Dataset Structure](#dataset-structure)
-5. [MongoDB Data Model](#mongodb-data-model)
-6. [Setup and Running](#setup-and-running)
-7. [Command Reference](#command-reference)
-8. [How the Queries Work](#how-the-queries-work)
-9. [Results](#results)
-10. [Example Demonstration](#example-demonstration)
-11. [Timing and Performance](#timing-and-performance)
-12. [Error Handling](#error-handling)
-13. [Implementation Highlights](#implementation-highlights)
-14. [Limitations and Future Work](#limitations-and-future-work)
-15. [Self-Evaluation Placeholder](#self-evaluation-placeholder)
-
-## Project Purpose
-
-The project answers a practical database question:
-
-> How can a large knowledge graph be imported into MongoDB and queried efficiently from a command-line tool?
-
-To answer that, the project:
-
-- reads the CSKG TSV dataset,
-- converts graph records into MongoDB documents,
-- stores unique nodes separately from edges,
-- builds indexes for common graph lookups,
-- precomputes expensive neighbor statistics,
-- records example outputs and performance timings.
+1. [System Architecture](#system-architecture)
+2. [Project Files](#project-files)
+3. [Dataset Structure](#dataset-structure)
+4. [MongoDB Data Model](#mongodb-data-model)
+5. [Setup and Running](#setup-and-running)
+6. [Command Reference](#command-reference)
+7. [How the Queries Work](#how-the-queries-work)
+8. [Results](#results)
+9. [Example Demonstration](#example-demonstration)
+10. [Timing and Performance](#timing-and-performance)
+11. [Error Handling](#error-handling)
+12. [Implementation Highlights](#implementation-highlights)
+13. [Limitations](#limitations-and-future-work)
+14. [Self-Evaluation](#self-evaluation-placeholder)
 
 ## System Architecture
 
@@ -276,33 +246,27 @@ The wrapper can also be used:
 
 ### Goals 1-4: Directional Neighbors
 
-These commands use the graph direction.
-how:
+These commands follow the direction of each graph edge.
 
-1-2
+Goals 1-2 find all edges where the given node is the source, then return or count the target nodes.
 
-Find all edges where this node is the source.
-Then return the target nodes.
+Goals 3-4 find all edges where the given node is the target, then return or count the source nodes.
 
-3-4
-
-Find all edges where this node is the target.
-Then return the source nodes.
 ```text
 source node --relation--> target node
 ```
 
-- successors are outgoing targets,
-- predecessors are incoming sources.
+- successors are outgoing target nodes,
+- predecessors are incoming source nodes.
 
 ### Goals 5-6: Undirected Neighbors
 
-These commands ignore edge direction and combine:
-It collects all nodes directly connected to node_id via any relation, whether incoming or outgoing, and returns them as a deduplicated se
-- outgoing targets,
-- incoming sources.
+These commands ignore edge direction and combine both sides of the graph connection:
 
-Basicly the program combines incoming outgoing connections and then removes the duplicates using python sets
+- outgoing target nodes,
+- incoming source nodes.
+
+The program stores these nodes in a Python set, so duplicate neighbors are removed automatically. Goal 5 lists the unique neighbors, while Goal 6 counts them.
 
 ### Goals 7-8: Two-Hop Search
 given node A, it returns all nodes reachable by traversing exactly two edges from A
@@ -550,7 +514,7 @@ The shortest path command searches from both the start and target nodes. This re
 
 The synonym and antonym commands track how many antonym edges are crossed. This gives more meaningful results than simply following synonym and antonym edges without logic.
 
-## Limitations and Future Work
+## Limitations
 
 | Limitation | Possible Improvement |
 | --- | --- |
