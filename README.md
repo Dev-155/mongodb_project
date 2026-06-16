@@ -483,6 +483,11 @@ Timing data is stored in `test_results/prof_times.tsv`.
 | 6 | 0.70 s | 1 | `./dbcli 6 /c/en/tower` |
 | 7 | 0.70 s | 7 | `./dbcli 7 /c/en/coco` |
 | 8 | 0.71 s | 5 | `./dbcli 8 fn:fe:deceiver` |
+| 9 | 0.72 s | 1 | `./dbcli 9` |
+| 10 | 0.72 s | 1 | `./dbcli 10` |
+| 11 | 0.71 s | 1 | `./dbcli 11` |
+| 12 | 0.74 s | 1 | `./dbcli 12` |
+| 13 | 0.71 s | 1 | `./dbcli 13` |
 | 14 | 0.70 s | 1 | `./dbcli 14 /c/en/allocator asdf asdf` |
 | 15 | 0.72 s | 8 | `./dbcli 15 /c/en/crystallised` |
 | 16 | 0.70 s | 7 | `./dbcli 16 /c/en/tree /c/en/cryptonymic` |
@@ -494,7 +499,7 @@ Timing data is stored in `test_results/prof_times.tsv`.
 Most tested commands complete in about:
 
 ```text
-0.70-0.72 seconds
+0.70-0.74 seconds
 ```
 
 This performance is mainly due to:
@@ -560,7 +565,7 @@ The synonym and antonym commands track how many antonym edges are crossed. This 
 
 Our project successfully imports a large knowledge graph into MongoDB and provides a working command-line interface for graph exploration. The design separates nodes from edges, uses indexes to improve query speed, and precomputes neighbor statistics for expensive graph-wide operations. The result is a functional database tool that can answer the required project goals and produce readable outputs suitable for demonstration.
 
-## Self-Evaluation Placeholder
+## Self-Evaluation
 
 The project works, but there are still some limitations.
 
