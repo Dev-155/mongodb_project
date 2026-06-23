@@ -92,20 +92,24 @@ def print_nodes(db, node_ids, preserve_order=False):
         print(f"{label.ljust(width)} {node_id}")
 
 
+# Tasks 1-2: Direct successors.
 def distinct_targets(db, node_id):
     return set(db.edges.distinct("t", {"s": node_id}))
 
 
+# Tasks 3-4: Direct predecessors.
 def distinct_sources(db, node_id):
     return set(db.edges.distinct("s", {"t": node_id}))
 
 
+# Tasks 5-6: Unique neighbors.
 def neighbors(db, node_id):
     result = distinct_targets(db, node_id)
     result.update(distinct_sources(db, node_id))
     return result
 
 
+# Task 7: Two-hop successors.
 def two_hop_successors(db, node_id):
     result = set()
     for child in distinct_targets(db, node_id):
@@ -113,6 +117,7 @@ def two_hop_successors(db, node_id):
     return result
 
 
+# Task 8: Two-hop predecessors.
 def two_hop_predecessors(db, node_id):
     result = set()
     for parent in distinct_sources(db, node_id):
@@ -120,6 +125,7 @@ def two_hop_predecessors(db, node_id):
     return result
 
 
+# Task 12: Most neighbors.
 def most_neighbors(db):
     if db.neighbor_counts.estimated_document_count() > 0:
         top = db.neighbor_counts.find_one(sort=[("count", -1)])
@@ -141,6 +147,7 @@ def most_neighbors(db):
     return set(result[0]["nodes"]) if result else set()
 
 
+# Task 13: Single-neighbor count.
 def single_neighbor_count(db):
     if db.neighbor_counts.estimated_document_count() > 0:
         return db.neighbor_counts.count_documents({"count": 1})
@@ -157,6 +164,7 @@ def single_neighbor_count(db):
     return result[0]["count"] if result else 0
 
 
+# Task 15: Similar nodes.
 def similar_nodes(db, node_id):
     result = set()
 
@@ -174,6 +182,7 @@ def similar_nodes(db, node_id):
     return result
 
 
+# Tasks 16-18: Undirected neighbors.
 def undirected_neighbors(db, node_id, relation_filter=None):
     query = {"s": node_id}
     if relation_filter:
@@ -188,6 +197,7 @@ def undirected_neighbors(db, node_id, relation_filter=None):
         yield edge["s"], edge["r"]
 
 
+# Task 16: Shortest path.
 def shortest_path(db, start, target):
     if start == target:
         return [start]
@@ -239,6 +249,7 @@ def build_bidirectional_path(meeting_node, parents_front, parents_back):
     return left + right
 
 
+# Tasks 17-18: Relation distance.
 def distant_by_relation_parity(db, start, distance, want_antonym):
     if distance < 0:
         return set()
@@ -275,6 +286,7 @@ def distant_by_relation_parity(db, start, distance, want_antonym):
     }
 
 
+# Task 14: Rename node.
 def rename_node(db, old_id, new_id, new_label):
     node = db.nodes.find_one({"_id": old_id})
     if not node:
@@ -331,40 +343,58 @@ def execute_goal(goal, args):
             return 1
 
     if goal == "1":
+        # Task 1: List Direct Successors
         print_nodes(db, distinct_targets(db, args[0]))
     elif goal == "2":
+        # Task 2: Count Direct Successors
         print(len(distinct_targets(db, args[0])))
     elif goal == "3":
+        # Task 3: List Direct Predecessors
         print_nodes(db, distinct_sources(db, args[0]))
     elif goal == "4":
+        # Task 4: Count Direct Predecessors
         print(len(distinct_sources(db, args[0])))
     elif goal == "5":
+        # Task 5: List Unique Neighbors
         print_nodes(db, neighbors(db, args[0]))
     elif goal == "6":
+        # Task 6: Count Unique Neighbors
         print(len(neighbors(db, args[0])))
     elif goal == "7":
+        # Task 7: List Two-Hop Successors
         print_nodes(db, two_hop_successors(db, args[0]))
     elif goal == "8":
+        # Task 8: List Two-Hop Predecessors
         print_nodes(db, two_hop_predecessors(db, args[0]))
     elif goal == "9":
+        # Task 9: Count All Nodes
         print(db.nodes.estimated_document_count())
     elif goal == "10":
+        # Task 10: Count No-Outgoing Nodes
         print(db.nodes.count_documents({"out_degree": 0}))
     elif goal == "11":
+        # Task 11: Count No-Incoming Nodes
         print(db.nodes.count_documents({"in_degree": 0}))
     elif goal == "12":
+        # Task 12: Find Most-Connected Nodes
         print_nodes(db, most_neighbors(db))
     elif goal == "13":
+        # Task 13: Count Single-Neighbor Nodes
         print(single_neighbor_count(db))
     elif goal == "14":
+        # Task 14: Rename Node
         return rename_node(db, args[0], args[1], args[2])
     elif goal == "15":
+        # Task 15: Find Similar Nodes
         print_nodes(db, similar_nodes(db, args[0]))
     elif goal == "16":
+        # Task 16: Find Shortest Path
         print_nodes(db, shortest_path(db, args[0], args[1]), preserve_order=True)
     elif goal == "17":
+        # Task 17: Find Synonym Distance
         print_nodes(db, distant_by_relation_parity(db, args[0], distance, want_antonym=False))
     elif goal == "18":
+        # Task 18: Find Antonym Distance
         print_nodes(db, distant_by_relation_parity(db, args[0], distance, want_antonym=True))
 
     return 0

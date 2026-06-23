@@ -1,4 +1,4 @@
-# MongoDB CSKG Knowledge Graph Explorer
+# MongoDB CLI
 
 ```text
 Course Project: Databases 2
@@ -7,58 +7,26 @@ Database: MongoDB
 Interface: Python command-line tool
 ```
 
-This project builds a MongoDB-backed command-line tool for importing, storing, querying, and analyzing the Common Sense Knowledge Graph. The system loads a large TSV graph dataset into MongoDB, represents concepts as nodes and relationships as edges, then provides 18 commands that answer the required project goals.
+This project builds a MongoDB-backed command-line tool for importing, storing, querying, and analyzing the Common Sense Knowledge Graph. The system loads a large TSV graph dataset into MongoDB, represents concepts as nodes and relationships as edges.
 
 The focus of the project is not only storing the data, but also making large graph queries practical through indexing, precomputed statistics, and efficient traversal algorithms.
 
-## Quick Facts
-
-| Item | Value |
-| --- | --- |
-| Dataset file | `cskg.tsv` |
-| Dataset size | 6,001,531 graph edges |
-| Imported nodes | 2,160,968 |
-| Database | MongoDB |
-| Database name | `cskg_db` |
-| Main CLI | `dbcli.py` |
-| Import script | `import_data.py` |
-| Performance script | `measure_performance.sh` |
-| Main language | Python 3 |
-
 ## Table of Contents
 
-1. [Project Purpose](#project-purpose)
-2. [System Architecture](#system-architecture)
-3. [Project Files](#project-files)
-4. [Dataset Structure](#dataset-structure)
-5. [MongoDB Data Model](#mongodb-data-model)
-6. [Setup and Running](#setup-and-running)
-7. [Command Reference](#command-reference)
-8. [How the Queries Work](#how-the-queries-work)
-9. [Results](#results)
-10. [Example Demonstration](#example-demonstration)
-11. [Timing and Performance](#timing-and-performance)
-12. [Error Handling](#error-handling)
-13. [Implementation Highlights](#implementation-highlights)
-14. [Limitations and Future Work](#limitations-and-future-work)
-15. [Presentation Script](#presentation-script)
-16. [Self-Evaluation Placeholder](#self-evaluation-placeholder)
-
-## Project Purpose
-
-The project answers a practical database question:
-
-> How can a large knowledge graph be imported into MongoDB and queried efficiently from a command-line tool?
-
-To answer that, the project:
-
-- reads the CSKG TSV dataset,
-- converts graph records into MongoDB documents,
-- stores unique nodes separately from edges,
-- builds indexes for common graph lookups,
-- precomputes expensive neighbor statistics,
-- implements 18 required graph operations,
-- records example outputs and performance timings.
+1. [System Architecture](#system-architecture)
+2. [Project Files](#project-files)
+3. [Dataset Structure](#dataset-structure)
+4. [MongoDB Data Model](#mongodb-data-model)
+5. [Setup and Running](#setup-and-running)
+6. [Command Reference](#command-reference)
+7. [How the Queries Work](#how-the-queries-work)
+8. [Results](#results)
+9. [Example Demonstration](#example-demonstration)
+10. [Timing and Performance](#timing-and-performance)
+11. [Error Handling](#error-handling)
+12. [Implementation Highlights](#implementation-highlights)
+13. [Limitations](#limitations-and-future-work)
+14. [Self-Evaluation](#self-evaluation-placeholder)
 
 ## System Architecture
 
@@ -80,9 +48,6 @@ To answer that, the project:
                     |
                     v
                dbcli.py
-                    |
-                    v
-        Goals 1-18 command outputs
 ```
 
 The import script prepares the database. The CLI script uses that database to answer graph questions.
@@ -281,25 +246,34 @@ The wrapper can also be used:
 
 ### Goals 1-4: Directional Neighbors
 
-These commands use the graph direction.
+These commands follow the direction of each graph edge.
+
+Goals 1-2 find all edges where the given node is the source, then return or count the target nodes.
+
+Goals 3-4 find all edges where the given node is the target, then return or count the source nodes.
 
 ```text
 source node --relation--> target node
 ```
 
-- successors are outgoing targets,
-- predecessors are incoming sources.
+- successors are outgoing target nodes,
+- predecessors are incoming source nodes.
 
 ### Goals 5-6: Undirected Neighbors
 
-These commands ignore edge direction and combine:
+These commands ignore edge direction and combine both sides of the graph connection:
 
-- outgoing targets,
-- incoming sources.
+- outgoing target nodes,
+- incoming source nodes.
 
-Python sets are used to remove duplicate neighbors.
+The program stores these nodes in a Python set, so duplicate neighbors are removed automatically. Goal 5 lists the unique neighbors, while Goal 6 counts them.
 
 ### Goals 7-8: Two-Hop Search
+given node A, it returns all nodes reachable by traversing exactly two edges from A
+It takes a db (database connection) and a node_id as input.
+It first finds the direct successors (children) of node_id using distinct_targets(db, node_id).
+For each of those direct successors, it finds their direct successors (the "grandchildren" of the original node).
+All results are collected into a set, so duplicates are automatically removed.
 
 Goal 7 finds:
 
@@ -309,12 +283,22 @@ node -> successor -> successor
 
 Goal 8 finds:
 
+Find direct predecessors – It calls distinct_sources(db, node_id) to get all immediate parents (first-hop predecessors) of node_id.
+Go one level deeper – For each of those direct parents, it calls distinct_sources(db, parent) again to find their parents — the grandparents of the original node.
+Collect and deduplicate – All grandparent-level nodes are added to a set, so duplicates are automatically removed.
+Return the result – A set of all unique two-hop predecessors
 ```text
 predecessor -> predecessor -> node
 ```
 
-### Goals 9-13: Graph-Wide Statistics
+Basicaly For two-hop search, the program follows two graph steps.
 
+### Goals 9-13: Graph-Wide Statistics
+9:This counts all nodes.
+
+10:This counts nodes with no outgoing edges.
+
+11:This counts nodes with no incoming edges.
 These commands use stored degree information and the `neighbor_counts` collection. This avoids recomputing expensive statistics every time a command is run.
 
 ### Goal 14: Rename Node
@@ -342,7 +326,6 @@ This gives a graph-based idea of similarity.
 ### Goal 16: Shortest Path
 
 The shortest path command uses bidirectional breadth-first search.
-
 Instead of searching only from the start node, it searches from both ends:
 
 ```text
@@ -358,14 +341,13 @@ These commands only use:
 - `/r/Synonym`
 - `/r/Antonym`
 
+We use Relation logic as 
 The algorithm tracks whether the path contains an even or odd number of antonym edges.
 
 | Antonym Edge Count | Meaning |
 | --- | --- |
 | Even | synonym-like result |
 | Odd | antonym-like result |
-
-This is useful because two antonym steps can return to a synonym-like meaning.
 
 ## Results
 
@@ -465,6 +447,11 @@ Timing data is stored in `test_results/prof_times.tsv`.
 | 6 | 0.70 s | 1 | `./dbcli 6 /c/en/tower` |
 | 7 | 0.70 s | 7 | `./dbcli 7 /c/en/coco` |
 | 8 | 0.71 s | 5 | `./dbcli 8 fn:fe:deceiver` |
+| 9 | 0.72 s | 1 | `./dbcli 9` |
+| 10 | 0.72 s | 1 | `./dbcli 10` |
+| 11 | 0.71 s | 1 | `./dbcli 11` |
+| 12 | 0.74 s | 1 | `./dbcli 12` |
+| 13 | 0.71 s | 1 | `./dbcli 13` |
 | 14 | 0.70 s | 1 | `./dbcli 14 /c/en/allocator asdf asdf` |
 | 15 | 0.72 s | 8 | `./dbcli 15 /c/en/crystallised` |
 | 16 | 0.70 s | 7 | `./dbcli 16 /c/en/tree /c/en/cryptonymic` |
@@ -476,7 +463,7 @@ Timing data is stored in `test_results/prof_times.tsv`.
 Most tested commands complete in about:
 
 ```text
-0.70-0.72 seconds
+0.70-0.74 seconds
 ```
 
 This performance is mainly due to:
@@ -527,7 +514,7 @@ The shortest path command searches from both the start and target nodes. This re
 
 The synonym and antonym commands track how many antonym edges are crossed. This gives more meaningful results than simply following synonym and antonym edges without logic.
 
-## Limitations and Future Work
+## Limitations
 
 | Limitation | Possible Improvement |
 | --- | --- |
@@ -538,32 +525,26 @@ The synonym and antonym commands track how many antonym edges are crossed. This 
 | The interface is command-line only. | Add a small web dashboard for demos. |
 | Timing file does not include every goal. | Extend the benchmark script to cover all goals consistently. |
 
-## Presentation Script
-
-Use this short flow when presenting the project:
-
-1. Start with the problem: CSKG is a large graph, so querying it efficiently requires a proper database design.
-2. Explain the model: concepts are nodes, relationships are edges.
-3. Show the MongoDB collections: `nodes`, `edges`, and `neighbor_counts`.
-4. Explain why indexes matter for source, target, and relation fields.
-5. Run a simple command, for example `./dbcli 1 /c/en/polytope`.
-6. Run a count command, for example `./dbcli 6 /c/en/tower`.
-7. Show a global result, for example `./dbcli 9` or `./dbcli 12`.
-8. Demonstrate shortest path with `./dbcli 16 /c/en/tree /c/en/cryptonymic`.
-9. Finish with timing results and explain that most tested queries run in about 0.70-0.72 seconds.
-
 ## Final Summary
 
-This project successfully imports a large knowledge graph into MongoDB and provides a working command-line interface for graph exploration. The design separates nodes from edges, uses indexes to improve query speed, and precomputes neighbor statistics for expensive graph-wide operations. The result is a functional database tool that can answer the required project goals and produce readable outputs suitable for demonstration.
+Our project successfully imports a large knowledge graph into MongoDB and provides a working command-line interface for graph exploration. The design separates nodes from edges, uses indexes to improve query speed, and precomputes neighbor statistics for expensive graph-wide operations. The result is a functional database tool that can answer the required project goals and produce readable outputs suitable for demonstration.
 
-## Self-Evaluation Placeholder
+## Self-Evaluation
 
-TODO: Add my self-evaluation here later.
+The project works, but there are still some limitations.
 
-Suggested points to include:
+First, importing the full dataset can take time because the dataset is very large.
 
-- What I learned from this project.
-- Which part I found most difficult.
-- What I think I implemented well.
-- What I would improve with more time.
-- How I contributed to the final result.
+Second, very highly connected nodes may still be expensive to query.
+
+Third, the command-line interface is useful, but not very visual.
+
+Fourth, the shortest path output currently prints only nodes. It could be improved by also showing relation names between the nodes.
+
+In the future, I would improve the project by adding:
+
+progress logging during import,
+pagination for very large results,
+a dry-run mode for the rename command,
+relation names in shortest path output,
+and possibly a small web dashboard for easier demonstrations.

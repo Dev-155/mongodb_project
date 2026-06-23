@@ -6,6 +6,11 @@ goal_5	0.71	0	4	./dbcli 5 /c/en/sand_cat
 goal_6	0.70	0	1	./dbcli 6 /c/en/tower
 goal_7	0.70	0	7	./dbcli 7 /c/en/coco
 goal_8	0.71	0	5	./dbcli 8 fn:fe:deceiver
+goal_9	0.72	0	1	./dbcli 9
+goal_10	0.72	0	1	./dbcli 10
+goal_11	0.71	0	1	./dbcli 11
+goal_12	0.74	0	1	./dbcli 12
+goal_13	0.71	0	1	./dbcli 13
 goal_14	0.70	0	1	./dbcli 14 /c/en/allocator asdf asdf
 goal_15	0.72	0	8	./dbcli 15 /c/en/crystallised
 goal_16	0.70	0	7	./dbcli 16 /c/en/tree /c/en/cryptonymic
